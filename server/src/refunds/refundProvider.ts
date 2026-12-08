@@ -22,7 +22,8 @@ export class SimulatedRefundProvider implements RefundProvider {
     const existing = this.completed.get(req.idempotencyKey);
     if (existing) return { providerRef: existing };
     await sleep(this.latencyMs);
-    if (forcesRefundFailure(req.customerEmail) || this.random() < this.failureRate) {
+    // `+refundfail` customers: the first refund request always fails, a re-request succeeds (demo of recovery).
+    if ((forcesRefundFailure(req.customerEmail) && req.requestNumber === 1) || this.random() < this.failureRate) {
       throw new Error('Simulated provider error: refund temporarily declined');
     }
     const providerRef = `re_sim_${this.completed.size + 1}_${req.idempotencyKey.replaceAll('-', '').slice(0, 12)}`;

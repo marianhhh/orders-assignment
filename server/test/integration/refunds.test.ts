@@ -70,8 +70,7 @@ describe('refunds', () => {
     expect(failed).toMatchObject({ paymentStatus: 'refund_failed', orderStatus: 'confirmed', availableActions: ['refund'] });
     expect(failed.refund).toMatchObject({ status: 'failed', attempts: 3 });
 
-    // Customer asks again; this time the provider accepts.
-    await db.query(`UPDATE orders SET customer_email = 'finn@example.ie' WHERE id = $1`, [order.id]);
+    // Customer asks again; the provider accepts the second request.
     expect((await api.refund(order.id)).status).toBe(202);
     const second = await lastRefundJob();
     expect(second.job_id).not.toBe(first.job_id);
@@ -87,8 +86,9 @@ describe('refunds', () => {
   it('a retry after a crash between provider success and commit does not refund twice', async () => {
     const provider = new SimulatedRefundProvider(0, 0);
     const key = 'refund-id-1';
-    const a = await provider.refund({ idempotencyKey: key, amountMinor: 100, currency: 'GBP', customerEmail: ALICE });
-    const b = await provider.refund({ idempotencyKey: key, amountMinor: 100, currency: 'GBP', customerEmail: ALICE });
+    const req = { idempotencyKey: key, requestNumber: 1, amountMinor: 100, currency: 'GBP' as const, customerEmail: ALICE };
+    const a = await provider.refund(req);
+    const b = await provider.refund(req);
     expect(b.providerRef).toBe(a.providerRef);
     expect(provider.completed.size).toBe(1);
   });

@@ -52,8 +52,7 @@ describe('end to end through BullMQ (needs Redis)', () => {
     const handlers = createHandlers({
       db, emailProvider: new FileEmailProvider('/dev/null/never'), refundProvider: new SimulatedRefundProvider(0, 0),
     });
-    let runs = 0;
-    const worker = new Worker(QUEUE.orders, async (job) => { runs++; return handlers.orders(job); }, {
+    const worker = new Worker(QUEUE.orders, async (job) => handlers.orders(job), {
       connection: redisConnection(testConfig.REDIS_URL), prefix: testConfig.QUEUE_PREFIX,
     });
     try {
@@ -75,7 +74,9 @@ describe('end to end through BullMQ (needs Redis)', () => {
       await sleep(300);
       expect((await sql.order(order.id)).payment_status).toBe('expired');
       expect(await sql.stock('prd_oak_desk')).toBe(5);
-      expect(runs).toBe(1);
+      const { rows } = await db.query(`SELECT count(*) AS n FROM order_events WHERE type = 'order_expired'`);
+      expect(rows[0].n).toBe(1);
+      expect(await queues.orders.getJobCounts('completed')).toEqual({ completed: 1 });
     } finally {
       await worker.close();
       await Promise.all(Object.values(queues).map((q) => q.obliterate({ force: true })));

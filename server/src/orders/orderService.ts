@@ -470,6 +470,8 @@ export async function requestRefund(ctx: OrdersContext, orderId: string, idempot
 export interface RefundRequest {
   /** `<refundId>-<requestCount>`: stable across retries of one request, new when a failed refund is re-requested. */
   idempotencyKey: string;
+  /** 1 for the first request, 2 after one re-request, … */
+  requestNumber: number;
   amountMinor: number;
   currency: Currency;
   customerEmail: string;
@@ -514,6 +516,7 @@ export async function processRefund(
     // provider returns the original result instead of refunding twice.
     ({ providerRef } = await provider.refund({
       idempotencyKey: `${refundId}-${requestCount}`,
+      requestNumber: requestCount,
       amountMinor: refund.amount_minor,
       currency: refund.currency,
       customerEmail: refund.customer_email,

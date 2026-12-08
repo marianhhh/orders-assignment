@@ -84,7 +84,7 @@ describe('confirmation email', () => {
     expect(provider.sent).toHaveLength(1);
   });
 
-  it('paying is not blocked by email delivery: the payment response returns before any send', async () => {
+  it('the payment response does not wait for email delivery: the email is only queued', async () => {
     const order = await api.placeOrder({ email: ALICE, items: [{ productId: 'prd_mug', quantity: 1 }] });
     const res = await api.pay(order.id, 'success');
     expect(res.status).toBe(200);
