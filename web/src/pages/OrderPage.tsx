@@ -96,8 +96,8 @@ export function OrderPage() {
             </p>
           </div>
           <div className="badges">
-            <OrderBadge status={o.orderStatus} />
-            <PaymentBadge status={o.paymentStatus} />
+            <span><span className="badge-label">Order</span><OrderBadge status={o.orderStatus} /></span>
+            <span><span className="badge-label">Payment</span><PaymentBadge status={o.paymentStatus} /></span>
           </div>
         </div>
 
@@ -183,6 +183,7 @@ export function OrderPage() {
               <h3>Refund</h3>
               <p>
                 {m(o.refund.amountMinor)} · <strong>{o.refund.status}</strong>
+                {o.refund.requestCount > 1 && <span className="muted"> · request {o.refund.requestCount}</span>}
                 {o.refund.attempts > 0 && <span className="muted"> · {o.refund.attempts} provider attempt(s)</span>}
               </p>
               {o.refund.lastError && <p className="small field-error">{o.refund.lastError}</p>}

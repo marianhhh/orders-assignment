@@ -61,7 +61,7 @@
   },
   {
     "id": "cus_finn",
-    "name": "Finn O'Connor (refund always fails)",
+    "name": "Finn O'Connor (first refund fails)",
     "email": "finn+refundfail@example.ie",
     "deliveryCountry": "IE",
     "orderCurrency": "EUR",

@@ -73,6 +73,7 @@ export interface OrderDto {
   refund: {
     status: 'pending' | 'succeeded' | 'failed';
     amountMinor: number;
+    requestCount: number;
     attempts: number;
     lastError: string | null;
     requestedAt: string;
@@ -148,6 +149,7 @@ export async function findOrderDto(q: Queryable, orderId: string): Promise<Order
       ? {
           status: refund.status,
           amountMinor: refund.amount_minor,
+          requestCount: refund.request_count,
           attempts: refund.attempts,
           lastError: refund.last_error,
           requestedAt: refund.requested_at.toISOString(),

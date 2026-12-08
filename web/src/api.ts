@@ -86,7 +86,7 @@ export interface Order {
   refundedAt: string | null;
   createdAt: string;
   payments: { id: string; outcome: 'succeeded' | 'failed'; failureReason: string | null; createdAt: string }[];
-  refund: { status: 'pending' | 'succeeded' | 'failed'; amountMinor: number; attempts: number; lastError: string | null; requestedAt: string; completedAt: string | null } | null;
+  refund: { status: 'pending' | 'succeeded' | 'failed'; amountMinor: number; requestCount: number; attempts: number; lastError: string | null; requestedAt: string; completedAt: string | null } | null;
   notifications: { type: string; recipient: string; status: 'pending' | 'sent' | 'failed'; attempts: number; lastError: string | null; sentAt: string | null }[];
   events: { type: string; data: Record<string, unknown>; createdAt: string }[];
 }

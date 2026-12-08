@@ -75,18 +75,18 @@ sequenceDiagram
   participant E as Email provider
 
   B->>A: POST /orders (Idempotency-Key)
-  A->>P: BEGIN; lock customer → products (by id) → coupon<br/>insert order (expires_at = now()+10m), items<br/>reserve stock + coupon<br/>outbox: expire-<orderId> run_at = expires_at; COMMIT
+  A->>P: BEGIN; lock customer → products (by id) → coupon<br/>insert order (expires_at = now()+10m), items<br/>reserve stock + coupon<br/>outbox: expire-{orderId} run_at = expires_at; COMMIT
   A-->>B: 201 order (pending, actions: pay)
   R->>P: claim unpublished outbox rows
   R->>Q: add expire-order (delay = run_at − now())
   B->>A: POST /orders/:id/payments {success}
-  A->>P: BEGIN; lock order; check expires_at > now()<br/>paid, coupon used, completedOrders+1<br/>notification + outbox email-<id>; COMMIT
+  A->>P: BEGIN; lock order; check now() before expires_at<br/>paid, coupon used, completedOrders+1<br/>notification + outbox email-{id}; COMMIT
   A-->>B: 200 order (paid)  ← does not wait for email
   R->>Q: add send-email
   Q->>W: send-email
   W->>E: send (idempotency key = notification id)
   alt temporary failure
-    W-->>Q: throw → retry with backoff (2s, 4s, 8s…)
+    W-->>Q: throw → retry with backoff (2s, 4s, 8s ...)
   else permanent failure or retries exhausted
     W->>P: notification failed (payment untouched)
   else delivered
@@ -103,7 +103,7 @@ sequenceDiagram
   participant P as Postgres
   Note over Q: delayed job fires at expires_at
   Q->>W: expire-order {orderId}
-  W->>P: lock customer → order<br/>UPDATE … SET expired WHERE payment_status IN (pending, failed) AND expires_at <= now()
+  W->>P: lock customer → order<br/>UPDATE … SET expired WHERE payment_status IN (pending, failed) AND expires_at ≤ now()
   alt 1 row updated
     W->>P: release stock (products by id), release coupon, abandonedOrders+1, event
   else 0 rows (paid meanwhile, already expired)

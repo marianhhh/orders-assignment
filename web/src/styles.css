@@ -99,7 +99,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .badge-danger { background: var(--danger-bg); color: var(--danger); }
 .badge-info { background: var(--info-bg); color: var(--info); }
 .badge-muted { background: #eef0f3; color: var(--muted); }
-.badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.badges { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; align-self: flex-start; }
+.badge-label { font-size: 0.8rem; color: var(--muted); margin-right: 0.25rem; }
 .alert { padding: 0.7rem 0.9rem; border-radius: 8px; margin: 0.75rem 0; }
 .alert-error { background: var(--danger-bg); color: var(--danger); }
 .alert-warn { background: var(--warn-bg); color: var(--warn); }
@@ -127,7 +128,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row-problem { background: var(--danger-bg); }
 
 .totals { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; margin: 1rem 0 0; font-variant-numeric: tabular-nums; }
