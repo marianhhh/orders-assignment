@@ -1,45 +1,70 @@
 # AI-assisted development
 
-I used **Claude Code** (Anthropic, Claude Opus) as a pair programmer throughout. A second, independent Claude Code session acted as a **reviewer**. I kept the decisions, and every suggestion was checked against the code and the tests before it was accepted.
+## Setup
+
+I built this assessment with **Claude Code** (Anthropic, Claude Opus) in two separate sessions with different jobs:
+
+- **Builder session:** analysed the assignment, wrote the plan, then implemented the code, tests and documentation step by step.
+- **Reviewer session:** an independent Claude Code session I started only to review the builder's work. It watched the repository, reviewed every file as it appeared, ran the test suite on its own database, did an end-to-end walkthrough in the browser, and sent its findings straight to the builder session.
+
+My role was to set the direction and make the product and technology decisions (below), to keep the two sessions working against each other rather than agreeing by default, and to accept the result. The builder had to answer every reviewer finding: fix it, or push back with a reason.
 
 ## How AI was used at each stage
 
-| Stage | What the AI did | What I did |
-|---|---|---|
-| **Requirements analysis and planning** | Read the assessment PDF and produced a detailed plan: gaps in the requirements, assumptions to make, state machine, data model, API, test scenarios, risks. | Chose between the options it laid out (Fastify + BullMQ rather than NestJS or pg-boss; self-authored seed data, since none was attached), and decided which business assumptions to take. |
-| **Research and solution design** | Compared approaches: outbox vs enqueue-after-commit, delayed job vs sweeper, where to reserve stock, idempotency-key semantics, BullMQ v5 specifics (`upsertJobScheduler`, `UnrecoverableError`, job-id restrictions). | Kept the simple options and rejected unnecessary ones (e.g. an invented "max 3 unpaid orders" rule and an SMTP container were removed after review). |
-| **Implementation** | Wrote the code in small steps: schema → pure domain + unit tests → services → HTTP → worker → integration tests → UI → docs. | Reviewed each step, ran it, and asked for changes. |
-| **Review and validation** | The reviewer session reviewed every file as it appeared and independently re-ran the test suite (6 consecutive green runs on a separate database). | Triaged findings: accepted most, pushed back on some (below). |
-| **Finding and fixing issues** | Tests exposed real bugs; the reviewer found several more (below). | Decided on each fix and added a regression test where it made sense. |
+| Stage | How AI was used |
+|---|---|
+| **Requirements analysis and planning** | The builder read the PDF and wrote a detailed plan *without code*: gaps in the requirements with a proposed assumption for each, state machine, data model, API, background processes, test scenarios, priorities. |
+| **Research and exploring solutions** | Trade-offs were compared explicitly: BullMQ vs a Postgres-backed queue, transactional outbox vs enqueue-after-commit, delayed job vs periodic sweep, reserving stock at creation vs at payment, idempotency-key semantics, BullMQ v5 specifics. |
+| **Implementation** | Small, testable steps: schema and seed → pure domain logic with unit tests → services → HTTP → worker → integration tests → UI → docs. Each step was typechecked and tested before moving on. |
+| **Review and validation** | The reviewer session checked each file against the requirements, recalculated expected amounts in the tests by hand, re-ran the suite independently (six consecutive green runs) and walked through every flow in the browser. |
+| **Finding and fixing issues** | Each finding was fixed, with a regression test where it made sense, or rejected with the reason written down (examples below). |
+
+## My decisions
+
+- **Plan first, code later.** My first request was a plan only, so the assumptions could be settled before any code existed.
+- **Stack.** The plan offered Fastify + BullMQ/Redis, with NestJS and pg-boss as alternatives. I chose **Fastify + BullMQ**. The builder had meanwhile drafted a simpler Postgres-only job queue; that was dropped, and a transactional outbox was kept so jobs are still written atomically with the state change.
+- **Seed data.** No initial data came with the assignment, so I asked for seed data that follows the given structures and deliberately covers the edge cases (IE/EUR and mixed customers, single-currency products, back-orders, expired and category coupons, fractional discounts).
+- **Language and delivery.** Everything in English; work committed in small steps to this repository.
 
 ## Representative interactions
 
-**1. Planning prompt** (translated):
-> "Make an implementation plan for this assignment. Don't write code, just the most detailed implementation plan possible."
+**Prompts to the builder** (translated):
+> "Here is the assignment PDF: make an implementation plan. Don't write code, only the most detailed implementation plan possible."
 
-The result listed ~30 open questions (e.g. *what if a product has no price in the customer's currency?*, *does a failed payment release stock?*, *is a coupon single-use?*) with a proposed answer for each. These became `DECISIONS.md`.
+> "Do everything in English, then create the plan and carry it out yourself."
 
-**2. Choosing the stack.** The plan recommended Fastify + BullMQ and named pg-boss / NestJS as alternatives. I chose the first option. Because a Redis enqueue can't join a Postgres transaction, the plan kept a transactional outbox, and the reviewer's checklist insisted on it from the start: a shared decision, not an afterthought.
+> "Go with the first stack option, and create the seed data yourself."
 
-**3. Issues found by the AI reviewer that changed the code**
-- *Deadlock between two lock groups.* Order creation first expired the customer's lapsed orders (locking their products, sorted) and then locked the new order's products (also sorted). That is two sorted groups, not one global order. **Fix:** lock the union of products in a single `ORDER BY id FOR UPDATE`, plus automatic retry on `40P01`.
-- *BullMQ forbids `:` in custom job ids.* The `email:<orderId>` format had been suggested by the reviewer itself in its first review; it later caught its own mistake by checking the BullMQ source ("Custom Id cannot contain :"). A good example of why AI output must be validated, even an AI reviewer's. **Fix:** `email-<id>`, verified by an end-to-end test against real Redis.
-- *A re-requested refund would be silently de-duplicated*, both by the outbox unique key and by the provider's idempotency key, after a failure. **Fix:** `refund-<id>-<requestNumber>` for the job and `<refundId>-<requestNumber>` for the provider. A late job from an old request is a no-op.
-- *Poison outbox row.* The relay stopped at the first publish error, so one bad row would block all emails and expiries. **Fix:** per-row exponential backoff (`next_attempt_at`), with a test.
-- *Permanent email failures would retry 5 times and then stay `pending`.* **Fix:** `UnrecoverableError` plus a dead-letter write on it.
-- *`pnpm setup` is a built-in pnpm command*, so the README's setup script would have edited the reviewer's shell profile instead of starting the app. **Fix:** renamed to `pnpm bootstrap`.
-- *Re-running the seed overwrote stock and counters under live reservations*, so the next expiry would have added stock on top. **Fix:** the seed only inserts missing rows; `db:reset` is the way to start over.
-- *UI:* clearing the quantity field removed the item; the countdown's `onElapsed` effect could loop; "Place order" could submit a newer cart than the quote on screen; one idempotency key was shared between "pay success" and "pay failure" intents. All fixed.
+**What the plan surfaced.** About 30 open questions, each with a proposed answer, for example: *a product has no price in the customer's currency?* → it cannot be ordered; *does a failed payment release stock?* → no, the customer can retry until expiry; *is a coupon single-use?* → assumed yes; *when do the customer's order counters change?* → paid → completed, expired → abandoned. These became [DECISIONS.md](DECISIONS.md).
 
-**4. Issues found while testing**
-- Reviewing the pay-vs-expire race test, the reviewer pointed out that when the expiry commits first, the payment returns `ORDER_NOT_PAYABLE` instead of the clearer `ORDER_EXPIRED` (the test only asserted 409). Fixed, and the test now asserts the code.
-- Integration test files ran in parallel and truncated each other's data (Vitest's `fileParallelism` only works at the root config level). Fixed.
-- Later the reviewer's independent test runs failed twice: my run and its run were truncating the same test database at the same moment. That cross-session collision is why the test run now takes an advisory lock, so two concurrent runs fail fast instead of flaking.
+**Reviewer findings that changed the code**
+- *Deadlock across two lock groups.* Order creation first expired the customer's lapsed orders (locking their products in id order), then locked the new order's products (also in id order). That is two sorted groups, not one global order. **Fix:** lock the union of products in a single id-ordered statement, plus automatic retry on Postgres deadlock errors.
+- *A re-requested refund would be silently swallowed.* After a failed refund, the second request reused the same job id and the same provider idempotency key, so it was de-duplicated away. **Fix:** both now include the request number; a late job from the old request is a no-op.
+- *One "poison" outbox row could stop everything.* The relay stopped at the first publish error, so a single bad row would have blocked every email and expiry behind it. **Fix:** per-row exponential backoff, with a test.
+- *Permanent email failures* would have been retried five times and then left as `pending`. **Fix:** BullMQ's `UnrecoverableError` for permanent failures, plus a dead-letter record in Postgres.
+- *`pnpm setup` is a built-in pnpm command,* so the documented setup script would have edited the reader's shell profile instead of starting the app. **Fix:** renamed to `pnpm bootstrap`.
+- *Re-running the seed overwrote stock under live reservations,* so the next expiry would have added stock on top. **Fix:** the seed only inserts missing rows; `db:reset` is the clean slate.
+- *UI bugs:*
+  - clearing the quantity field removed the item from the cart;
+  - the countdown's "time's up" callback could trigger a request loop;
+  - "Place order" could submit a newer cart than the totals on screen;
+  - "pay successfully" and "simulate failure" shared one idempotency key.
 
-**5. Where AI suggestions were adjusted or rejected**
-- The reviewer asked for an explicit decision on returning stock on expiry, failed payment and refund. I chose: release on expiry only. A failed payment keeps the reservation because the customer can retry within the window, and a refund doesn't restock (a refund is not a return). Documented in `DECISIONS.md`.
-- The reviewer suggested a health check that also pings Redis for the API. I rejected it: thanks to the outbox, the API doesn't depend on Redis and should stay ready when Redis is down (documented in `ARCHITECTURE.md`).
-- The plan initially proposed a Postgres-only job queue. That was dropped in favour of the stack I chose (BullMQ), with an outbox to keep the transactional guarantee.
+  All fixed.
+- *Unclear error in a race.* When the expiry job commits just before a payment, the payment returned `ORDER_NOT_PAYABLE` instead of `ORDER_EXPIRED` (the test only asserted the 409). **Fix:** clearer code, and the looped race test now asserts it.
+
+**AI output that had to be corrected, the reviewer's included**
+- The reviewer's first checklist proposed job ids like `email:<orderId>`. It later caught its own mistake by reading the BullMQ source: custom job ids may not contain `:`. The ids were changed, and an end-to-end test against real Redis now proves publishing works. Even AI review output has to be verified.
+- The builder's first draft contained an invented business rule ("at most 3 unpaid orders per customer") and an extra SMTP container. The reviewer flagged both as complexity the assignment doesn't ask for. Both were removed, and the rule is mentioned only as a production suggestion.
+- The reviewer's independent test runs failed twice. The cause wasn't the code: both sessions were truncating the same test database at the same moment. The fix was an advisory lock, so concurrent test runs now fail fast with a clear message instead of flaking.
+
+**Suggestions that were not adopted, with reasons**
+- *Readiness check should also ping Redis.* Rejected for the API: because of the outbox, the API doesn't depend on Redis and should keep accepting orders and payments while Redis is down (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+- *Return stock on failed payments too?* The reviewer asked for an explicit decision. The choice was to release stock on expiry only (a failed payment can be retried within the window) and not to restock on refund (a refund is not a return).
+- *Show prices including VAT in the catalogue.* Kept as "excl. VAT", because that's how prices are defined in the data and the checkout shows the full VAT breakdown.
 
 ## Takeaways
-AI was most valuable for breadth (listing edge cases, alternatives and failure modes quickly) and as a tireless reviewer. Correctness came from the combination of an explicit design (lock order, DB clock, conditional updates), tests that hammer races in loops, and a human deciding which trade-offs fit this product.
+
+- AI was most useful for **breadth**: quickly listing edge cases, alternatives and failure modes that a short spec leaves open.
+- An **independent AI reviewer** paid off. It found concurrency, idempotency and UX bugs the builder had not, and it was itself wrong at least once, which the process caught.
+- What made the result trustworthy was not who wrote it but how it was checked: an explicit design (fixed lock order, database clock only, conditional updates), tests that run races in loops, and decisions written down with their reasons.
