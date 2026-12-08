@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cus_alice",
+    "name": "Alice Thompson",
+    "email": "alice@example.com",
+    "deliveryCountry": "GB",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 3,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [
+      { "code": "WELCOME10", "expired": false, "discountPercentage": 10, "category": null },
+      { "code": "FURNITURE20", "expired": false, "discountPercentage": 20, "category": "furniture" },
+      { "code": "SUMMER50", "expired": true, "discountPercentage": 50, "category": null }
+    ]
+  },
+  {
+    "id": "cus_bob",
+    "name": "Bob Murphy",
+    "email": "bob@example.ie",
+    "deliveryCountry": "IE",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 1,
+    "abandonedOrdersCount": 2,
+    "discountCoupons": [
+      { "code": "TECH15", "expired": false, "discountPercentage": 15, "category": "electronics" },
+      { "code": "SAVE12.5", "expired": false, "discountPercentage": 12.5, "category": null }
+    ]
+  },
+  {
+    "id": "cus_ciara",
+    "name": "Ciara Byrne",
+    "email": "ciara@example.ie",
+    "deliveryCountry": "IE",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": []
+  },
+  {
+    "id": "cus_daniel",
+    "name": "Daniel Evans",
+    "email": "daniel@example.co.uk",
+    "deliveryCountry": "GB",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 7,
+    "abandonedOrdersCount": 1,
+    "discountCoupons": [
+      { "code": "WELCOME10", "expired": false, "discountPercentage": 10, "category": null },
+      { "code": "GADGETS25", "expired": true, "discountPercentage": 25, "category": "electronics" }
+    ]
+  },
+  {
+    "id": "cus_emma",
+    "name": "Emma Walsh (email always fails)",
+    "email": "emma+fail@example.com",
+    "deliveryCountry": "GB",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [{ "code": "WELCOME10", "expired": false, "discountPercentage": 10, "category": null }]
+  },
+  {
+    "id": "cus_finn",
+    "name": "Finn O'Connor (refund always fails)",
+    "email": "finn+refundfail@example.ie",
+    "deliveryCountry": "IE",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": []
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "prd_oak_desk",
+    "name": "Oak Writing Desk",
+    "shortDescription": "Solid oak desk with two drawers, 120 × 60 cm.",
+    "inStock": 5,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 24900, "eurMinor": 28900 }
+  },
+  {
+    "id": "prd_office_chair",
+    "name": "Ergonomic Office Chair",
+    "shortDescription": "Mesh back, adjustable lumbar support and armrests.",
+    "inStock": 12,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 18999, "eurMinor": 21999 }
+  },
+  {
+    "id": "prd_bookshelf",
+    "name": "Walnut Bookshelf",
+    "shortDescription": "Five-shelf bookcase in walnut veneer. Last one in stock.",
+    "inStock": 1,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 15900, "eurMinor": 18500 }
+  },
+  {
+    "id": "prd_sofa",
+    "name": "Three-Seat Sofa",
+    "shortDescription": "Made to order in your choice of fabric; ships in 6 weeks.",
+    "inStock": 0,
+    "allowSellingWhenOutOfStock": true,
+    "category": "furniture",
+    "priceList": { "gbpMinor": 89900, "eurMinor": 104900 }
+  },
+  {
+    "id": "prd_wool_rug",
+    "name": "Wool Area Rug",
+    "shortDescription": "Hand-tufted rug, 160 × 230 cm. Sold in the euro zone only.",
+    "inStock": 7,
+    "allowSellingWhenOutOfStock": false,
+    "category": "furniture",
+    "priceList": { "eurMinor": 21900 }
+  },
+  {
+    "id": "prd_headphones",
+    "name": "Wireless Headphones",
+    "shortDescription": "Over-ear, active noise cancelling, 30 h battery.",
+    "inStock": 25,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 12999, "eurMinor": 14999 }
+  },
+  {
+    "id": "prd_monitor",
+    "name": "27\" 4K Monitor",
+    "shortDescription": "IPS panel, USB-C with 65 W power delivery.",
+    "inStock": 8,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 32999, "eurMinor": 37999 }
+  },
+  {
+    "id": "prd_keyboard",
+    "name": "Mechanical Keyboard",
+    "shortDescription": "Hot-swappable switches, aluminium frame. Currently sold out.",
+    "inStock": 0,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 8999, "eurMinor": 10499 }
+  },
+  {
+    "id": "prd_usb_hub",
+    "name": "USB-C Hub",
+    "shortDescription": "7-in-1 hub with HDMI and SD reader. UK pricing only.",
+    "inStock": 100,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 2499 }
+  },
+  {
+    "id": "prd_hdmi_cable",
+    "name": "HDMI 2.1 Cable",
+    "shortDescription": "2 m braided cable, 8K ready.",
+    "inStock": 500,
+    "allowSellingWhenOutOfStock": false,
+    "category": "electronics",
+    "priceList": { "gbpMinor": 799, "eurMinor": 949 }
+  },
+  {
+    "id": "prd_floor_lamp",
+    "name": "Brass Floor Lamp",
+    "shortDescription": "Adjustable arc lamp with linen shade.",
+    "inStock": 30,
+    "allowSellingWhenOutOfStock": false,
+    "category": null,
+    "priceList": { "gbpMinor": 7950, "eurMinor": 9250 }
+  },
+  {
+    "id": "prd_mug",
+    "name": "Stoneware Mug",
+    "shortDescription": "Hand-glazed, 350 ml.",
+    "inStock": 200,
+    "allowSellingWhenOutOfStock": false,
+    "category": null,
+    "priceList": { "gbpMinor": 899, "eurMinor": 1049 }
+  }
+]

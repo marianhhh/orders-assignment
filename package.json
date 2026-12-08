@@ -1,0 +1,23 @@
+{
+  "name": "fena-orders",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Orders module for the Fena full-stack assessment",
+  "scripts": {
+    "bootstrap": "docker compose up -d --wait && pnpm db:migrate && pnpm db:seed",
+    "dev": "concurrently -k -n api,worker,web -c blue,magenta,green \"pnpm --filter server dev:api\" \"pnpm --filter server dev:worker\" \"pnpm --filter web dev\"",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter server db:migrate",
+    "db:seed": "pnpm --filter server db:seed",
+    "db:reset": "pnpm --filter server db:reset"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.10.0",
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}
